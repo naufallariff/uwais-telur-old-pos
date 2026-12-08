@@ -147,7 +147,7 @@ npm run bench
 
 ## Performance Benchmark Summary (`npm run bench`)
 
-Executed on an isolated SQLite database seeded with **1,200 sales transactions, 350 purchase orders, 250 customers, 30 suppliers, and 50 items** (`Node.js v26.14.0`, `AMD Ryzen 5 5500U`, `win32 x64`):
+Executed on an isolated SQLite database seeded with **1,200 sales transactions, 350 purchase orders, 250 customers, 30 suppliers, and 50 items** (`Node.js v26.14.0`, `win32 x64`):
 
 | Endpoint / Workload | Concurrency | Throughput (req/s) | Avg Latency | p95 Latency |
 | :--- | :---: | :---: | :---: | :---: |
@@ -160,6 +160,8 @@ Executed on an isolated SQLite database seeded with **1,200 sales transactions, 
 | `GET /nota-preview/:id` (PDFKit A4) | 5 | 135.16 | 36.26 ms | 106.39 ms |
 
 *Process memory footprint under load: `RSS = 405.59 MB`, `Heap Used = 247.24 MB`.*
+
+> For the complete Rust (`v2.0.0`) vs. Node.js (`v1.1.0`) benchmark suite, comparative throughput/latency results, and memory profiling, see the [Performance Report](https://github.com/naufallariff/uwais-telur-releases/blob/main/docs/case-study/PERFORMANCE_REPORT.md) in the official release repository.
 
 ---
 
@@ -183,6 +185,8 @@ Real-world daily store operations revealed structural constraints in `v1.x` that
 2. **Dot-Matrix Print Speed & Clarity:** Rasterized PDF printing on 2-ply continuous-form paper via `PDFKit` was slow and blurry; direct `winspool.drv` ESC/P commands in Rust print crisply and instantaneously.
 3. **Predictable Latency & Memory:** Eliminating unbounded `LIMIT 1000` correlated subqueries, adding 14+ composite indexes, and moving heavy I/O to `spawn_blocking` resolved the `1.4s` API bottleneck and `405 MB` Node.js RSS overhead.
 
+> For a comprehensive `v1.1.0` vs. `v2.0.0` architectural comparison, Rust vs. Node.js benchmark analysis, and `v2.0.0` UI differences, refer to the official release repository case studies: [Comparison (`v1.1.0` vs `v2.0.0`)](https://github.com/naufallariff/uwais-telur-releases/blob/main/docs/case-study/COMPARISON_V1_VS_V2.md), [Performance Report](https://github.com/naufallariff/uwais-telur-releases/blob/main/docs/case-study/PERFORMANCE_REPORT.md), and [UI Showcase (`v2.0.0`)](https://github.com/naufallariff/uwais-telur-releases/blob/main/docs/case-study/UI_SHOWCASE_V2.md).
+
 ---
 
 ## Release Notes (`v1.1.0`)
@@ -199,6 +203,9 @@ Hardened for public open-learning distribution without altering the original MVC
 
 - [docs/PRD.md](docs/PRD.md) — Product Requirements Document
 - [docs/DESIGN.md](docs/DESIGN.md) — UI Architecture & Design System
+- [Comparison (`v1.1.0` vs `v2.0.0`)](https://github.com/naufallariff/uwais-telur-releases/blob/main/docs/case-study/COMPARISON_V1_VS_V2.md) — Full `v1.1.0` vs. `v2.0.0` architectural and feature comparison (official release repository)
+- [Performance Report (Rust vs. Node.js)](https://github.com/naufallariff/uwais-telur-releases/blob/main/docs/case-study/PERFORMANCE_REPORT.md) — Complete Rust vs. Node.js benchmark testing and resource profiling (official release repository)
+- [UI Showcase (`v2.0.0`)](https://github.com/naufallariff/uwais-telur-releases/blob/main/docs/case-study/UI_SHOWCASE_V2.md) — Visual UI differences and desktop evolution showcase (official release repository)
 
 ---
 
