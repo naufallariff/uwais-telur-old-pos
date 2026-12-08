@@ -104,11 +104,11 @@ async function generatePurchasePDF(id, { preview = false } = {}) {
         doc.font('Helvetica').fontSize(8);
         doc.text('Pembayaran Via Transfer Melalui', colNo, y);
         y += lineGap;
-        doc.text('BRI : 0938 0101 274 6502', colNo, y);
+        doc.text('BRI : 0000 0000 0000 0000', colNo, y);
         y += lineGap;
-        doc.text('BCA : 7288 428 548', colNo, y);
+        doc.text('BCA : 0000 000 000', colNo, y);
         y += lineGap;
-        doc.text('A/N Syarifudin Ahmad', colNo, y);
+        doc.text('A/N Toko Uwais Telur', colNo, y);
         y += lineGap;
 
         doc.text('Hormat Kami', colPrice - 10, y);
