@@ -23,7 +23,7 @@ Repositori ini dipertahankan dan dirapikan secara terbuka sebagai **referensi be
 1. Bagaimana merancang aplikasi CRUD & transaksi POS multi-tabel menggunakan pola **MVC klasik** (`Express.js + EJS + SQLite`).
 2. Bagaimana struktur kode awal bekerja di lingkungan UMKM nyata, keterbatasan arsitektural apa yang muncul saat skala data membesar, dan bagaimana sistem ini **berevolusi menjadi aplikasi desktop native berbasis Tauri v2 + Rust + React 19 (v2.x)**.
 
-> **Catatan Navigasi:** Untuk laporan showcase UI, metrik pengujian performa lengkap, dan studi kasus perbandingannya dengan arsitektur v2.x (Rust), lihat direktori [`../case-study/`](../case-study/README.md).
+> **Catatan Navigasi:** Untuk laporan showcase UI, metrik pengujian performa lengkap, dan studi kasus perbandingannya dengan arsitektur v2.x (Rust), lihat direktori [`../case-study/`](../case-study/README.md) pada workspace utama, atau jalankan `npm run bench` langsung dari repositori ini ([`naufallariff/uwais-telur-old-pos`](https://github.com/naufallariff/uwais-telur-old-pos)).
 
 ---
 
@@ -144,6 +144,25 @@ Sebagai bagian dari pembersihan agar repositori ini aman dipelajari publik, bebe
 - **[Routing]** Memperbaiki urutan middleware 404 agar ditangani oleh `errorMiddleware` (`error.ejs`), serta mengekspor `app` secara modular agar dapat diuji tanpa *port binding* otomatis saat di-import.
 - **[Data & Bugfix]** Menghapus duplikasi method `getPurchaseReceiptData` di `purchasesModel.js`, memperbaiki helper `ensureArray` pada order sales/purchases, memperbaiki perhitungan double-count status pembayaran, memvalidasi dropdown limit (`50`), memastikan direktori `temp/` dibuat otomatis sebelum generate PDF, serta melengkapi `totalPages` & daftar partner di controller.
 - **[Tooling]** Menambahkan `scripts/schema.sql`, `scripts/init-db.js` (`npm run db:init`), contract test suite (`tests/app.contract.test.js`), serta `scripts/benchmark.js` (`npm run bench`). ESLint (`0 errors`) dan Jest (`8 passed`) terverifikasi hijau.
+- **[UI & Privacy]** Memperbaiki layout sidebar penuh sampai bawah (`body:has(.sidebar):not(.toggle-sidebar)::before`), mencegah horizontal overflow pada tampilan wide (`1920×1080`), serta mengganti seluruh nomor telepon contoh menjadi format dummy (`081211111111`).
+
+---
+
+## Ringkasan Benchmark Performa (`npm run bench`)
+
+Pengujian dijalankan pada database SQLite terisolasi dengan **1.200 transaksi penjualan, 350 pembelian, 250 pelanggan, 30 supplier, dan 50 barang** (`Node.js v26.14.0`, `AMD Ryzen 5 5500U`):
+
+| Endpoint / Operasi | Throughput (req/s) | Avg Latency | p95 Latency |
+| :--- | :---: | :---: | :---: |
+| `GET /login` (EJS statis) | 261,29 | 37,49 ms | 49,48 ms |
+| `GET /` (Index Penjualan SSR) | 55,10 | 177,39 ms | 239,58 ms |
+| `GET /data?limit=25&page=1` (AJAX Table) | 37,90 | 394,70 ms | 449,14 ms |
+| `GET /api` (`LIMIT 1000` + subquery) | 7,11 | **1.402,82 ms** | 1.442,43 ms |
+| `GET /details/:id` | 155,00 | 63,06 ms | 91,28 ms |
+| `GET /backup` (ExcelJS `.xlsx`) | 5,00 | 600,18 ms | 716,78 ms |
+| `GET /nota-preview/:id` (PDFKit) | 135,16 | 36,26 ms | 106,39 ms |
+
+*Memory footprint setelah beban uji: `RSS = 405,59 MB`, `Heap Used = 247,24 MB`.*
 
 ---
 

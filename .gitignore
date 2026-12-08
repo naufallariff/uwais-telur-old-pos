@@ -54,3 +54,4 @@ temp/
 # System files
 Thumbs.db
 
+docs/*.pdf
