@@ -213,7 +213,9 @@ The engineering methodology, requirements analysis, and initial system evaluatio
 
 ---
 
-## Author & License
+## Author, UI Attribution & Non-Commercial Notice
 
 - **Developer:** Muhammad Naufal Arif
-- **License:** Licensed under the [Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Non-Commercial Prototype Notice:** This `v1.x` repository is an **academic and open-learning prototype only** and is **not used for commercial purposes**.
+- **UI Template Attribution:** The interface is built using the free [NiceAdmin](https://bootstrapmade.com/demo/NiceAdmin) template by [BootstrapMade](https://bootstrapmade.com/), modified to fit the system's academic prototype requirements. In compliance with BootstrapMade's free-tier license (which prohibits commercial use), this version remains strictly non-commercial.
+- **License:** Project source documentation and original code are shared under the [Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/), subject to third-party template terms above.
