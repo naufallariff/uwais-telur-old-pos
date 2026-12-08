@@ -6,20 +6,24 @@ const itemsController = {
     // Halaman index
     viewIndexItems: async (req, res, next) => {
         try {
-            const items = await itemsModel.getAllItems();
-            const suppliers = await suppliersModel.getAllSupplier(); // ✅ Panggil supplier di sini
+            const [items, totalItems, suppliers] = await Promise.all([
+                itemsModel.getAllItems(),
+                itemsModel.countItems(''),
+                suppliersModel.getAllSupplier(),
+            ]);
             const message = req.session.message || null;
             delete req.session.message;
+            const totalPages = Math.max(1, Math.ceil(totalItems / 10));
 
             res.render('items/index', {
                 title: 'Data Stok Barang',
                 items,
-                suppliers, // ✅ Kirim ke view
+                suppliers,
                 message,
                 search: '',
                 limit: 10,
                 page: 1,
-                totalPages: 1
+                totalPages
             });
         } catch (err) {
             next(err);
@@ -58,7 +62,7 @@ const itemsController = {
     },    
 
     // Tambah item baru
-    createItem: async (req, res, next) => {
+    createItem: async (req, res) => {
         try {
             const {
                 item_code, item_type, supplier_id,
@@ -91,7 +95,7 @@ const itemsController = {
     },
 
     // Update item
-    updateByIdItem: async (req, res, next) => {
+    updateByIdItem: async (req, res) => {
         try {
             const {
                 item_type, supplier_id, stock_quantity,
@@ -116,7 +120,7 @@ const itemsController = {
     },
 
     // Hapus item
-    deleteItem: async (req, res, next) => {
+    deleteItem: async (req, res) => {
         try {
             const { id } = req.params;
             await itemsModel.deleteItem(id);
@@ -131,7 +135,7 @@ const itemsController = {
     },
 
     // Paginated AJAX untuk tabel
-    listItems: async (req, res, next) => {
+    listItems: async (req, res) => {
         try {
             const search = req.query.search || '';
             const limit = parseInt(req.query.limit) || 10;
@@ -153,9 +157,10 @@ const itemsController = {
                     res.send(html);
                 });
             } else {
+                const suppliers = await suppliersModel.getAllSupplier();
                 res.render('items/index', {
                     title: 'Data Stok',
-                    items, search, limit, page, totalPages,
+                    items, suppliers, search, limit, page, totalPages,
                     message: req.session.message || null
                 });
                 delete req.session.message;

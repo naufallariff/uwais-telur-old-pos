@@ -10,8 +10,6 @@ module.exports = {
     processLogin: async (req, res) => {
         try {
             const { username, password } = req.body;
-            console.log('Login attempt with username:', username);
-            console.log('Login attempt with password:', password);
 
             if (!username || !password) {
                 req.session.message = { type: 'danger', text: 'Username dan password wajib diisi.' };

@@ -49,7 +49,7 @@ const suppliersController = {
         }
     },
 
-    updateByIdSupplier: async (req, res, next) => {
+    updateByIdSupplier: async (req, res) => {
         try {
             const { name, phone_number, address } = req.body;
             const { id } = req.params;
@@ -67,7 +67,7 @@ const suppliersController = {
         }
     },
 
-    createSupplier: async (req, res, next) => {
+    createSupplier: async (req, res) => {
         try {
             const { name, phone_number, address } = req.body;
 
@@ -101,7 +101,7 @@ const suppliersController = {
         }
     },
 
-    deleteSupplier: async (req, res, next) => {
+    deleteSupplier: async (req, res) => {
         try {
             const { id } = req.params;
             await supplierModel.deleteSupplier(id);
@@ -115,7 +115,7 @@ const suppliersController = {
         }
     },
 
-    listSuppliers: async (req, res, next) => {
+    listSuppliers: async (req, res) => {
         try {
             const search = req.query.search || '';
             const limit = parseInt(req.query.limit) || 10;

@@ -20,5 +20,18 @@ export default [
       }
     }
   },
-  pluginJs.configs.recommended
+  pluginJs.configs.recommended,
+  {
+    files: ["tests/**/*.js"],
+    languageOptions: {
+      globals: {
+        ...globals.jest
+      }
+    }
+  },
+  {
+    rules: {
+      "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_" }]
+    }
+  }
 ];

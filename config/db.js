@@ -1,14 +1,17 @@
 const sqlite3 = require('sqlite3').verbose();
 const { open } = require('sqlite');
+const fs = require('fs');
 const path = require('path');
 
 /**
  * Inisialisasi koneksi database SQLite secara Promise-based.
  */
-async function initDb() {
+async function initDb(customPath) {
     try {
+        const dbPath = customPath || process.env.DB_STORAGE || path.join(__dirname, '../database/uwaistelur.db');
+        fs.mkdirSync(path.dirname(dbPath), { recursive: true });
         const db = await open({
-            filename: path.join(__dirname, '../database/uwaistelur.db'),
+            filename: dbPath,
             driver: sqlite3.Database
         });
         console.log('Database connected successfully!');
@@ -20,3 +23,4 @@ async function initDb() {
 }
 
 module.exports = initDb(); // Ekspor hasil koneksi database
+module.exports.initDb = initDb;

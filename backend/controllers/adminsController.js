@@ -49,7 +49,7 @@ const adminsController = {
         }
     },
 
-    createAdmin: async (req, res, next) => {
+    createAdmin: async (req, res) => {
         try {
             const {
                 username,
@@ -140,7 +140,7 @@ const adminsController = {
         }
     },
 
-    updateByIdAdmin: async (req, res, next) => {
+    updateByIdAdmin: async (req, res) => {
         const { id } = req.params;
 
         try {
@@ -229,7 +229,7 @@ const adminsController = {
         }
     },
 
-    deleteAdmin: async (req, res, next) => {
+    deleteAdmin: async (req, res) => {
         try {
             const { id } = req.params;
             const { confirm_password } = req.body;
@@ -277,7 +277,7 @@ const adminsController = {
         }
     },
 
-    listAdmins: async (req, res, next) => {
+    listAdmins: async (req, res) => {
         try {
             const search = req.query.search || "";
             const limit = parseInt(req.query.limit) || 10;

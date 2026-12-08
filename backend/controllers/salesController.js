@@ -18,6 +18,7 @@ async function generateSalesPDF(id, { preview = false } = {}) {
 
     const fileName = preview ? `nota-${id}.pdf` : `nota-thermal-${id}.pdf`;
     const filePath = path.join(__dirname, `../../temp/${fileName}`);
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
 
     return new Promise((resolve, reject) => {
         const doc = new PDFDocument({
@@ -62,7 +63,7 @@ async function generateSalesPDF(id, { preview = false } = {}) {
         y += lineGap;
         doc.text('DESA MEKARSARI', colNo + 45, y);
         y += lineGap;
-        doc.text('082125693390', colNo + 45, y);
+        doc.text('081211111111', colNo + 45, y);
 
         doc.text(`${transaction.sales_transaction_id}`, 189, 25);
         doc.text(`${transaction.transaction_time}`, 189, 37);
@@ -144,11 +145,15 @@ const salesController = {
     // 🔷 View halaman utama
     viewIndexSales: async (req, res, next) => {
         try {
-            const sales = await salesModel.getSalesBySearchAndLimit("", 10, 0);
-            const customers = await customerModel.getAllCustomer();
+            const [sales, totalData, customers] = await Promise.all([
+                salesModel.getSalesBySearchAndLimit("", 10, 0),
+                salesModel.countSalesBySearch(""),
+                customerModel.getAllCustomer(),
+            ]);
 
             const message = req.session.message || null;
             delete req.session.message;
+            const totalPages = Math.max(1, Math.ceil(totalData / 10));
 
             res.render("sales/index", {
                 title: "Data Penjualan",
@@ -158,7 +163,7 @@ const salesController = {
                 search: "",
                 limit: 10,
                 page: 1,
-                totalPages: 1,
+                totalPages,
             });
         } catch (err) {
             console.error("viewIndexSales error:", err);
@@ -221,9 +226,11 @@ const salesController = {
                     }
                 );
             } else {
+                const customers = await customerModel.getAllCustomer();
                 res.render("sales/index", {
                     title: "Data Penjualan",
                     sales: filteredSales,
+                    customers,
                     search,
                     limit,
                     page,
@@ -237,7 +244,7 @@ const salesController = {
             next(err);
         }
     },
-    createSales: async (req, res, next) => {
+    createSales: async (req, res) => {
         try {
             const { customer_id } = req.body;
             const admin_id = req.session.admin_id || "A30042501"; // fallback testing
@@ -287,7 +294,7 @@ const salesController = {
         }
     },
     // 🔷 Hapus transaksi
-    deleteSales: async (req, res, next) => {
+    deleteSales: async (req, res) => {
         try {
             const { id } = req.params;
             const orders = await salesModel.getOrdersByTransaction(id);
@@ -336,7 +343,7 @@ const salesController = {
         }
     },
     // 🔷 Generate ID baru untuk transaksi penjualan
-    generateNewOrderId: async (req, res, next) => {
+    generateNewOrderId: async (req, res) => {
         try {
             const date = new Date();
             const dd = String(date.getDate()).padStart(2, "0");
@@ -365,9 +372,13 @@ const salesController = {
         }
     },
     // 🔷 Tambah item
-    addOrderToSales: async (req, res, next) => {
+    addOrderToSales: async (req, res) => {
         try {
-            const ensureArray = (val) => (Array.isArray(val) ? val : [val]);
+            const ensureArray = (val) => {
+                if (Array.isArray(val)) return val.filter((v) => v !== undefined && v !== null && v !== "");
+                if (val === undefined || val === null || val === "") return [];
+                return [val];
+            };
 
             const orderIds = ensureArray(req.body.order_id);
             const itemCodes = ensureArray(req.body.item_code);
@@ -465,7 +476,7 @@ const salesController = {
     // =========================
 
     // 🔷 Tambah pembayaran
-    addPaymentToSales: async (req, res, next) => {
+    addPaymentToSales: async (req, res) => {
         try {
             const { sales_transaction_id, payment_amount, payment_method } = req.body;
 
@@ -506,8 +517,8 @@ const salesController = {
             const detail = await salesModel.getSalesTransactionDetail(
                 sales_transaction_id
             );
-            const totalPaid = detail.header.total_dibayar + amount;
-            const totalTagihan = detail.header.total_tagihan;
+            const totalPaid = detail?.header?.total_dibayar || 0;
+            const totalTagihan = detail?.header?.total_tagihan || 0;
             const status = totalPaid >= totalTagihan ? "Lunas" : "Belum Lunas";
 
             await salesModel.updatePaymentStatus(sales_transaction_id, status);
@@ -697,7 +708,7 @@ const salesController = {
         try {
             fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
             res.json({ message: "Printer default berhasil disimpan" });
-        } catch (err) {
+        } catch (_err) {
             res.status(500).json({ error: "Gagal menyimpan printer default" });
         }
     },

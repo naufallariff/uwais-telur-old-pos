@@ -99,18 +99,22 @@ app.use('/admins', adminsRoutes);
 // ================================
 // ❌ Error Handling
 // ================================
-app.use(errorMiddleware);
-
 app.use((req, res, next) => {
     const error = new Error('Halaman tidak ditemukan');
     error.status = 404;
     next(error);
 });
 
+app.use(errorMiddleware);
+
 // ================================
 // ✅ Start Server
 // ================================
-app.listen(PORT, () => {
-    console.log(`Server berjalan di mode ${config.env}`);
-    console.log(`http://localhost:${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server berjalan di mode ${config.env}`);
+        console.log(`http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;

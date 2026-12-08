@@ -60,7 +60,7 @@ const customersController = {
     //     }
     // },
 
-    updateByIdCustomer: async (req, res, next) => {
+    updateByIdCustomer: async (req, res) => {
         try {
             const { name, phone_number, address } = req.body;
             const { id } = req.params;
@@ -79,7 +79,7 @@ const customersController = {
         }
     },
 
-    createCustomer: async (req, res, next) => {
+    createCustomer: async (req, res) => {
         try {
             const { name, phone_number, address } = req.body;
 
@@ -114,7 +114,7 @@ const customersController = {
         }
     },
 
-    deleteCustomer: async (req, res, next) => {
+    deleteCustomer: async (req, res) => {
         try {
             const { id } = req.params;
             await customerModel.deleteCustomer(id);
@@ -128,7 +128,7 @@ const customersController = {
         }
     },
 
-    listCustomers: async (req, res, next) => {
+    listCustomers: async (req, res) => {
         try {
             const search = req.query.search || '';
             const limit = parseInt(req.query.limit) || 10;

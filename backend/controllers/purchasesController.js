@@ -18,6 +18,7 @@ async function generatePurchasePDF(id, { preview = false } = {}) {
 
     const fileName = preview ? `nota-${id}.pdf` : `nota-thermal-${id}.pdf`;
     const filePath = path.join(__dirname, `../../temp/${fileName}`);
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
 
     return new Promise((resolve, reject) => {
         const doc = new PDFDocument({
@@ -54,7 +55,7 @@ async function generatePurchasePDF(id, { preview = false } = {}) {
         y += lineGap;
         doc.text('DESA MEKARSARI', colNo + 45, y);
         y += lineGap;
-        doc.text('082125693390', colNo + 45, y);
+        doc.text('081211111111', colNo + 45, y);
 
         doc.text(`${transaction.purchase_transaction_id}`, 189, 25);
         doc.text(`${transaction.transaction_time}`, 189, 37);
@@ -130,11 +131,15 @@ const purchasesController = {
     // 🔷 View halaman utama
     viewIndexPurchases: async (req, res, next) => {
         try {
-            const purchases = await purchasesModel.getPurchasesBySearchAndLimit('', 10, 0);
-            const suppliers = await suppliersModel.getAllSupplier();
+            const [purchases, totalData, suppliers] = await Promise.all([
+                purchasesModel.getPurchasesBySearchAndLimit('', 10, 0),
+                purchasesModel.countPurchasesBySearch(''),
+                suppliersModel.getAllSupplier(),
+            ]);
 
             const message = req.session.message || null;
             delete req.session.message;
+            const totalPages = Math.max(1, Math.ceil(totalData / 10));
 
             res.render('purchases/index', {
                 title: 'Data Pembelian',
@@ -144,7 +149,7 @@ const purchasesController = {
                 search: '',
                 limit: 10,
                 page: 1,
-                totalPages: 1
+                totalPages
             });
         } catch (err) {
             console.error('viewIndexPurchase error:', err);
@@ -194,9 +199,11 @@ const purchasesController = {
                     res.send(html);
                 });
             } else {
+                const suppliers = await suppliersModel.getAllSupplier();
                 res.render('purchases/index', {
                     title: 'Data Pembelian',
                     purchases,
+                    suppliers,
                     search,
                     limit,
                     page,
@@ -211,7 +218,7 @@ const purchasesController = {
         }
     },
     // 🔷 Buat transaksi pembelian baru
-    createPurchase: async (req, res, next) => {
+    createPurchase: async (req, res) => {
         try {
             const { supplier_id } = req.body;
             const admin_id = req.session.admin_id || 'A30042501'; // fallback testing
@@ -252,7 +259,7 @@ const purchasesController = {
     },
 
     // 🔷 Hapus transaksi pembelian
-    deletePurchase: async (req, res, next) => {
+    deletePurchase: async (req, res) => {
         try {
             const { id } = req.params;
             const orders = await purchasesModel.getOrdersByTransaction(id);
@@ -295,7 +302,7 @@ const purchasesController = {
         }
     },
     // 🔷 Generate ID baru untuk item pembelian
-    generateNewPurchaseOrderId: async (req, res, next) => {
+    generateNewPurchaseOrderId: async (req, res) => {
         try {
             const date = new Date();
             const dd = String(date.getDate()).padStart(2, '0');
@@ -324,9 +331,13 @@ const purchasesController = {
         }
     },
     // 🔷 Tambah item pembelian
-    addOrderToPurchase: async (req, res, next) => {
+    addOrderToPurchase: async (req, res) => {
         try {
-            const ensureArray = val => Array.isArray(val) ? val : [val];
+            const ensureArray = (val) => {
+                if (Array.isArray(val)) return val.filter((v) => v !== undefined && v !== null && v !== '');
+                if (val === undefined || val === null || val === '') return [];
+                return [val];
+            };
 
             const orderIds = ensureArray(req.body.order_id);
             const itemCodes = ensureArray(req.body.item_code);
@@ -413,7 +424,7 @@ const purchasesController = {
     // =========================
 
     // 🔷 Tambah pembayaran
-    addPaymentToPurchase: async (req, res, next) => {
+    addPaymentToPurchase: async (req, res) => {
         try {
             const { purchase_transaction_id, payment_amount, payment_method } = req.body;
 
@@ -436,8 +447,8 @@ const purchasesController = {
             await purchasesModel.insertPurchasePayment(paymentId, purchase_transaction_id, amount, payment_method);
 
             const detail = await purchasesModel.getPurchaseTransactionDetail(purchase_transaction_id);
-            const totalPaid = detail.header.total_dibayar + amount;
-            const totalTagihan = detail.header.total_tagihan;
+            const totalPaid = detail?.header?.total_dibayar || 0;
+            const totalTagihan = detail?.header?.total_tagihan || 0;
             const status = totalPaid >= totalTagihan ? 'Lunas' : 'Belum Lunas';
 
             await purchasesModel.updatePaymentStatus(purchase_transaction_id, status);
@@ -602,7 +613,7 @@ const purchasesController = {
         try {
             fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
             res.json({ message: "Printer default berhasil disimpan" });
-        } catch (err) {
+        } catch (_err) {
             res.status(500).json({ error: "Gagal menyimpan printer default" });
         }
     },
