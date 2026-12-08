@@ -1,178 +1,214 @@
 <div align="center">
 
-# Uwais Telur — Web POS & Inventory System (v1.x Legacy / Learning Edition)
+# Uwais Telur — Web POS & Inventory System (`v1.x` Archive)
 
-**Aplikasi Point of Sale (POS), manajemen stok, dan pencatatan utang-piutang berbasis web untuk UMKM agen telur — dibangun dengan Node.js, Express.js, EJS, dan SQLite menggunakan arsitektur Model-View-Controller (MVC).**
+**A web-based Point of Sale (POS), inventory control, and accounts payable/receivable application for MSME egg distributors — engineered with Node.js, Express.js, EJS, and SQLite using a classic Model-View-Controller (MVC) architecture.**
 
 [![Node.js](https://img.shields.io/badge/Runtime-Node.js%20%3E%3D18-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express.js](https://img.shields.io/badge/Backend-Express%204-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![EJS](https://img.shields.io/badge/Frontend-EJS%20%2B%20Bootstrap%205-B4CA65)](https://ejs.co/)
 [![SQLite](https://img.shields.io/badge/Database-SQLite%203-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Version](https://img.shields.io/badge/Version-1.1.0-blue.svg)](#changelog--perbaikan-v110)
+[![Version](https://img.shields.io/badge/Version-1.1.0-0d6efd.svg)](#release-notes-v110)
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
 
 </div>
 
 ---
 
-## Ringkasan Proyek
+## Project Overview
 
-Repositori ini merupakan **versi pertama (v1.x)** dari sistem transaksi **Toko Uwais Telur** yang dikembangkan sebagai proyek Tugas Akhir Program Studi Sistem Informasi (Sekolah Tinggi Teknologi Terpadu Nurul Fikri, 2025) dengan metode **Rapid Application Development (RAD)** dan telah dipublikasikan di *The Indonesian Journal of Computer Science (IJCS)*.
+**Uwais Telur (`v1.x`)** is the initial web-based transaction system built for **Toko Uwais Telur** as an Information Systems undergraduate thesis project (2025) following the **Rapid Application Development (RAD)** methodology and peer-reviewed in *The Indonesian Journal of Computer Science (IJCS)*.
 
-Repositori ini dipertahankan dan dirapikan secara terbuka sebagai **referensi belajar** (*open educational archive*) untuk memahami:
-1. Bagaimana merancang aplikasi CRUD & transaksi POS multi-tabel menggunakan pola **MVC klasik** (`Express.js + EJS + SQLite`).
-2. Bagaimana struktur kode awal bekerja di lingkungan UMKM nyata, keterbatasan arsitektural apa yang muncul saat skala data membesar, dan bagaimana sistem ini **berevolusi menjadi aplikasi desktop native berbasis Tauri v2 + Rust + React 19 (v2.x)**.
-
-> **Catatan Navigasi:** Untuk laporan showcase UI, metrik pengujian performa lengkap, dan studi kasus perbandingannya dengan arsitektur v2.x (Rust), lihat direktori [`../case-study/`](../case-study/README.md) pada workspace utama, atau jalankan `npm run bench` langsung dari repositori ini ([`naufallariff/uwais-telur-old-pos`](https://github.com/naufallariff/uwais-telur-old-pos)).
+This repository is maintained as a clean, **open-learning archive** (`v1.1.0`) for developers and students studying:
+1. How a multi-table POS and inventory system is structured using a traditional **Node.js + Express + EJS + SQLite** MVC stack.
+2. What real-world performance, printing, and operational bottlenecks emerge at scale — and why the system was subsequently re-engineered into an offline-first desktop ERP powered by **Tauri v2, Rust, and React 19 (`v2.x`)**.
 
 ---
 
-## Fitur Utama
+## UI Showcase (`1920 × 1080` Wide Viewport)
 
-- **Autentikasi & Manajemen Admin:** Login berbasis sesi (`express-session`) dengan hashing `bcryptjs`, validasi password admin aktif saat tambah/ubah/hapus admin, serta proteksi akun superadmin (`A00000001`).
-- **Transaksi Penjualan (`/`):** Pembuatan ID transaksi otomatis (`SELLxxxDDMMYY`), pencarian & paginasi AJAX (`_table.ejs`), detail item order dinamis, kalkulasi subtotal/total otomatis, pemotongan/rollback stok, serta status pembayaran (*Lunas* / *Belum Lunas*).
-- **Transaksi Pembelian (`/purchases`):** Pencatatan pembelian ke supplier (`BUYxxxDDMMYY`), penambahan stok otomatis saat order masuk, riwayat cicilan pembayaran, dan rollback stok saat item/transaksi dihapus.
-- **Manajemen Master Data:** Modul **Pelanggan** (`/customers`), **Supplier** (`/suppliers`), dan **Stok Barang** (`/items`) dengan fitur pencarian dan batas tampilan (*limit*) dinamis.
-- **Export Laporan Excel:** Ekspor multi-sheet (Transaksi, Rincian Order, Pembayaran) menggunakan `exceljs`.
-- **Preview & Cetak Nota PDF:** Pembuatan faktur penjualan/pembelian berformat PDF menggunakan `pdfkit` (`/nota-preview/:id`) serta integrasi cetak langsung melalui `pdf-to-printer`.
+All screenshots below were captured against an isolated synthetic dataset (no production customer data or real contact details).
+
+| Sales Dashboard (`/`) | Sales Order & Payment Detail (`/details/:id`) |
+| :---: | :---: |
+| ![Sales Dashboard](docs/screenshots/02-sales-index.png) | ![Sales Detail](docs/screenshots/03-sales-detail.png) |
+| **PDF Receipt Preview (`/nota-preview/:id`)** | **Purchase Orders (`/purchases`)** |
+| ![PDF Receipt](docs/screenshots/04-sales-receipt-pdf.png) | ![Purchases Index](docs/screenshots/05-purchases-index.png) |
+
+<details>
+<summary>View remaining module screenshots (Login, Purchase Detail, Inventory, Customers, Suppliers, Admins)</summary>
+
+| Module | Screenshot |
+| :--- | :---: |
+| **Administrator Login** (`/login`) | ![Login](docs/screenshots/01-login.png) |
+| **Purchase Detail** (`/purchases/details/:id`) | ![Purchase Detail](docs/screenshots/06-purchases-detail.png) |
+| **Inventory Stock** (`/items`) | ![Inventory](docs/screenshots/07-items-index.png) |
+| **Customers Directory** (`/customers`) | ![Customers](docs/screenshots/08-customers-index.png) |
+| **Suppliers Directory** (`/suppliers`) | ![Suppliers](docs/screenshots/09-suppliers-index.png) |
+| **Admin Management** (`/admins`) | ![Admins](docs/screenshots/10-admins-index.png) |
+
+</details>
 
 ---
 
-## Arsitektur & Struktur Proyek
+## Core Modules
 
-Aplikasi ini menerapkan pola **Model-View-Controller (MVC)** dengan pemisahan lapisan rute, kontroler, model SQLite, dan *server-side rendered* views (`EJS`):
+| Module | Key Capabilities |
+| :--- | :--- |
+| **Authentication & Admin Control** | Session-based authentication (`express-session` + `bcryptjs`), active-admin password verification for account mutations, and protected Superadmin (`A00000001`). |
+| **Sales & Accounts Receivable** | Daily sequence ID generation (`SELLxxxDDMMYY`), AJAX search/pagination/limit, inline multi-item order editing, automatic stock deduction & rollback, and partial/full payment tracking. |
+| **Purchases & Accounts Payable** | Supplier PO recording (`BUYxxxDDMMYY`), automatic stock replenishment, order rollback on deletion, and supplier payment history. |
+| **Inventory & Partner Master** | CRUD for egg products (`items`), customers (`customers`), and suppliers (`suppliers`) with searchable `Select2` modals. |
+| **Excel Export & PDF Receipts** | Multi-sheet `.xlsx` reporting (`ExcelJS`) and portrait A4 PDF invoice generation (`PDFKit`) with local print dispatch (`pdf-to-printer`). |
+
+---
+
+## Architecture & Project Structure
+
+The codebase follows a classic **Model-View-Controller (MVC)** structure with server-side rendered EJS templates:
 
 ```text
 uwais-telur-old/
-├── app.js                          # Entry point Express, middleware global (Helmet, Session, Morgan), routing, error handler
+├── app.js                          # Express entrypoint, global middleware (Helmet, Session, Morgan), routing, error handler
 ├── config/
-│   ├── config.js                   # Konfigurasi environment (PORT, SESSION_SECRET, DB_STORAGE)
-│   ├── db.js                       # Koneksi SQLite Promise-based (sqlite + sqlite3)
-│   └── printer-config.json         # Preferensi printer default
+│   ├── config.js                   # Environment config (PORT, SESSION_SECRET, DB_STORAGE)
+│   ├── db.js                       # Promise-based SQLite connection (sqlite + sqlite3)
+│   └── printer-config.json         # Default printer preference
 ├── backend/
 │   ├── middleware/                 # authMiddleware, loggerMiddleware, errorMiddleware
-│   ├── routes/                     # Definisi endpoint per modul (auth, sales, purchases, items, customers, suppliers, admins)
-│   ├── controllers/                # Logika bisnis, generator PDF/Excel, rendering EJS & JSON API
-│   └── models/                     # Query SQLite terparameterisasi per entitas
+│   ├── routes/                     # Modular Express routers (auth, sales, purchases, items, customers, suppliers, admins)
+│   ├── controllers/                # Business logic, PDF/Excel generation, EJS & JSON responses
+│   └── models/                     # Parameterized SQLite queries across 10 relational tables
 ├── frontend/
-│   ├── views/                      # Template EJS (NiceAdmin Bootstrap 5, layout partials, & tabel AJAX)
-│   └── assets/                     # CSS, JS klien, Select2, jQuery, dan aset gambar
+│   ├── views/                      # EJS templates (NiceAdmin Bootstrap 5, layout partials, AJAX _table partials)
+│   └── assets/                     # CSS, client-side JS, Select2, jQuery, and static images
 ├── scripts/
-│   ├── schema.sql                  # DDL 10 tabel relasional SQLite
-│   ├── init-db.js                  # Inisialisasi schema & seed data demo awal
-│   └── benchmark.js                # Suite pengujian performa terisolasi (SQLite query & HTTP load)
+│   ├── schema.sql                  # SQLite DDL for all 10 relational tables
+│   ├── init-db.js                  # Isolated schema initialization & demo seed script
+│   └── benchmark.js                # Isolated SQLite query & HTTP load benchmark suite
 ├── tests/
-│   └── app.contract.test.js        # Contract & regression tests (Jest)
+│   └── app.contract.test.js        # Jest contract & regression test suite
+├── docs/
+│   ├── PRD.md                      # Product Requirements Document
+│   ├── DESIGN.md                   # UI Architecture & Design System summary
+│   └── screenshots/                # 1920x1080 wide-screen UI captures
 └── utils/
-    └── time.js                     # Helper timestamp zona waktu WIB (DD-MM-YYYY HH:mm:ss)
+    └── time.js                     # WIB timestamp formatter (DD-MM-YYYY HH:mm:ss)
 ```
 
-### Skema Database (10 Tabel Relasional SQLite)
+### Relational Database Schema (10 Tables)
 - **Master:** `admins`, `customers`, `suppliers`, `items`
-- **Penjualan:** `sales_transactions` → `sales_orders` & `sales_payments`
-- **Pembelian:** `purchase_transactions` → `purchase_orders` & `purchase_payments`
+- **Sales:** `sales_transactions` -> `sales_orders` & `sales_payments`
+- **Purchases:** `purchase_transactions` -> `purchase_orders` & `purchase_payments`
 
 ---
 
-## Cara Menjalankan (Setup Lokal untuk Belajar)
+## Local Setup & Verification
 
-### Prasyarat
-- **Node.js** `>= 18` (teruji pada `v26.14.0`) & **npm**
+### Prerequisites
+- **Node.js** `>= 18` (verified on `v26.14.0`) and **npm**
 
-### Langkah Instalasi
+### Quick Start
 
 ```bash
-# 1. Masuk ke folder proyek
-cd uwais-telur-old
+# 1. Clone the repository
+git clone https://github.com/naufallariff/uwais-telur-old-pos.git
+cd uwais-telur-old-pos
 
-# 2. Install seluruh dependensi
+# 2. Install dependencies
 npm install
 
-# 3. Salin konfigurasi environment contoh (opsional, ada fallback dev)
+# 3. Copy environment template (optional; safe dev fallbacks are built in)
 cp .env.example .env
 
-# 4. Inisialisasi database SQLite + data demo awal (username: admin, pass: admin123)
+# 4. Initialize SQLite schema & demo seed (demo user: admin / admin123)
 npm run db:init
 
-# 5. Jalankan server pengembangan
+# 5. Start the local server
 npm start
 ```
 
-Akses aplikasi melalui browser di `http://localhost:3000`.
+Open `http://localhost:3000` in your browser.
 
-### Perintah Verifikasi & Pengujian
+### Quality, Testing & Benchmark Commands
 
 ```bash
-# Cek kualitas kode (ESLint)
+# Run ESLint static analysis (0 errors)
 npm run lint
 
-# Jalankan contract & unit tests (Jest)
+# Run Jest contract & regression tests (8 passed)
 npm test
 
-# Jalankan benchmark performa pada database SQLite terisolasi (1.200+ transaksi)
+# Run isolated performance benchmark (1,200+ transactions)
 npm run bench
 ```
 
 ---
 
-## Evolusi Arsitektur: Dari Web Express.js + EJS ke Desktop Tauri v2 + Rust + React 19
+## Performance Benchmark Summary (`npm run bench`)
 
-Seiring penggunaan nyata di toko grosir dan eceran telur, pendekatan aplikasi web v1.x menghadapi sejumlah batasan operasional yang mendorong **perombakan penuh arsitektur ke v2.x (`uwais-telur`)**:
+Executed on an isolated SQLite database seeded with **1,200 sales transactions, 350 purchase orders, 250 customers, 30 suppliers, and 50 items** (`Node.js v26.14.0`, `AMD Ryzen 5 5500U`, `win32 x64`):
 
-| Aspek | v1.x Legacy (`uwais-telur-old`) | v2.x Desktop ERP (`uwais-telur`) |
+| Endpoint / Workload | Concurrency | Throughput (req/s) | Avg Latency | p95 Latency |
+| :--- | :---: | :---: | :---: | :---: |
+| `GET /login` (Static EJS) | 10 | 261.29 | 37.49 ms | 49.48 ms |
+| `GET /` (Sales Index SSR) | 10 | 55.10 | 177.39 ms | 239.58 ms |
+| `GET /data?limit=25&page=1` (AJAX Partial) | 15 | 37.90 | 394.70 ms | 449.14 ms |
+| `GET /api` (`LIMIT 1000` + correlated subquery) | 10 | **7.11** | **1,402.82 ms** | 1,442.43 ms |
+| `GET /details/:id` (Detail + Joins) | 10 | 155.00 | 63.06 ms | 91.28 ms |
+| `GET /backup` (ExcelJS `.xlsx` export) | 3 | 5.00 | 600.18 ms | 716.78 ms |
+| `GET /nota-preview/:id` (PDFKit A4) | 5 | 135.16 | 36.26 ms | 106.39 ms |
+
+*Process memory footprint under load: `RSS = 405.59 MB`, `Heap Used = 247.24 MB`.*
+
+---
+
+## Architectural Evolution: From Express.js + EJS (`v1.x`) to Tauri v2 + Rust + React 19 (`v2.x`)
+
+Real-world daily store operations revealed structural constraints in `v1.x` that motivated a ground-up rewrite into **Uwais Telur Desktop ERP (`v2.x`)**:
+
+| Dimension | `v1.x` Web Legacy (This Repo) | `v2.x` Desktop ERP (`Tauri + Rust + React`) |
 | :--- | :--- | :--- |
-| **Platform & Runtime** | Web Server Lokal (`Node.js` + `Express.js`) | Desktop Native Offline-First (`Tauri v2` + `Rust`) |
-| **Antarmuka (UI)** | Server-Side Rendering (`EJS` + `Bootstrap 5` + `jQuery`) | SPA Modern (`React 19` + `TypeScript` + `Tailwind CSS v4`, Design System *Modern Heritage v2.0*) |
-| **Arsitektur Backend** | MVC 2-lapis (`routes → controllers → models`) | Layered **Separation of Concerns** (`commands → services → repositories → db/models`) |
-| **Database & Skalabilitas** | SQLite mode default, 1 indeks (`username`), *correlated subqueries* pada daftar transaksi | SQLite **WAL Mode**, FK aktif, **14+ composite indexes**, `VACUUM INTO` auto-backup, migrasi idempoten v1→v2 |
-| **Mekanisme Cetak** | `PDFKit` (generate A4 PDF) + `pdf-to-printer` | **Raw ESC/P (`winspool.drv`)** langsung ke printer dot-matrix **EPSON LX-310** (*continuous form* 2-ply) & thermal 58/80mm + *Visual Receipt Designer* |
-| **Integritas & Keamanan** | `express-session` *MemoryStore*, hard-delete pembayaran & transaksi | `bcrypt` + login rate limiter (lockout 5x gagal), RBAC (`Superadmin`/`Owner`/`Cashier`), proteksi IDOR, *soft-delete/Void* pembayaran dengan alasan wajib + *Audit Trail* |
-| **Kinerja & Pengambilan Data** | Terdapat endpoint `LIMIT 1000` (`/api`) dengan correlated subquery (~1.4 detik/request pada 1.200 transaksi) | Zero unbounded `getAll`, paginasi SQL ketat, `tokio::task::spawn_blocking` untuk operasi DB/Excel berat |
-| **Domain Bisnis UMKM** | CRUD penjualan, pembelian, stok tunggal, pelanggan, supplier | Tambahan **Multi-UOM** (*butir ↔ kg/peti/tray*), **AR/AP Aging**, batas kredit pelanggan, *stock opname*, biaya operasional, i18n (`id`/`en`), & *auto-updater* |
+| **Runtime & Distribution** | Local `Node.js` + `Express.js` web server | Offline-first Windows desktop binary (`Tauri v2` + `Rust`) |
+| **UI Layer** | Server-Side `EJS` + `Bootstrap 5` + `jQuery` | `React 19` + `TypeScript` + `Tailwind CSS v4` (*Modern Heritage v2.0*) |
+| **Backend Architecture** | 2-layer MVC (`routes -> controllers -> models`) | Layered SoC (`commands -> services -> repositories -> db/models`) |
+| **Database & Indexing** | Default SQLite journal, 1 index, correlated subqueries | SQLite **WAL Mode**, FK enforcement, **14+ composite indexes**, `VACUUM INTO` auto-backup |
+| **Receipt Printing** | `PDFKit` A4 PDF + `pdf-to-printer` | **Raw ESC/P (`winspool.drv`)** for **EPSON LX-310** dot-matrix & 58/80mm thermal + *Visual Receipt Designer* |
+| **Data Integrity & Security** | `MemoryStore` sessions, hard-delete payments/orders | `bcrypt` + login rate limiter, RBAC, IDOR guards, mandatory-reason payment *Void* + *Audit Trail* |
+| **Query Scalability** | `GET /api` (`LIMIT 1000`) at `1,402.82 ms` avg | Zero unbounded `getAll`, strict SQL pagination, `tokio::task::spawn_blocking` |
+| **Domain Capabilities** | Core sales, purchases, single-unit stock | **Multi-UOM** (*pieces <-> kg/crate/tray*), **AR/AP Aging**, credit limits, stock opname, expenses, `i18n` |
 
-### Mengapa Arsitektur Dirombak ke Rust + Tauri?
-1. **Ketergantungan Operasional Toko (Zero-Setup Desktop):** Kasir toko tidak perlu menyalakan terminal `node app.js` secara manual atau khawatir soal proses background Node.js yang berhenti. Tauri membungkus backend Rust dan UI React dalam satu executable Windows yang ringan.
-2. **Kecepatan Cetak Dot-Matrix:** Pencetakan via PDF di v1.x menghasilkan font rasterisasi yang lambat dan kurang tajam pada kertas karbon rangkap dua (*continuous form*). Sub-sistem `winspool.drv` + ESC/P di Rust mengirim perintah karakter mentah langsung ke spooler Windows sehingga jauh lebih cepat dan tajam.
-3. **Skalabilitas Query & Konsistensi Transaksional:** Pengujian performa pada 1.200 transaksi menunjukkan endpoint `/api` v1.x yang memuat hingga 1.000 baris dengan *correlated subquery* mencatat rata-rata **1.402,82 ms** (~7,11 req/s) dan konsumsi memori Node.js mencapai **405,59 MB RSS**. Di v2.x, lapisan `services` membungkus operasi multi-tabel dalam transaksi atomik SQLite (WAL), mengganti kalkulasi *on-the-fly* dengan kolom terdenormalisasi yang terjaga konsistensinya, serta menambahkan 14+ indeks komposit.
-
----
-
-## Changelog & Perbaikan (`v1.1.0`)
-
-Sebagai bagian dari pembersihan agar repositori ini aman dipelajari publik, beberapa perbaikan telah diterapkan pada `v1.1.0` tanpa mengubah arsitektur MVC aslinya:
-- **[Security]** Menghapus logging plaintext password pada `authController.processLogin` dan menambahkan fallback konfigurasi dev pada `config/config.js` + `.env.example`.
-- **[Routing]** Memperbaiki urutan middleware 404 agar ditangani oleh `errorMiddleware` (`error.ejs`), serta mengekspor `app` secara modular agar dapat diuji tanpa *port binding* otomatis saat di-import.
-- **[Data & Bugfix]** Menghapus duplikasi method `getPurchaseReceiptData` di `purchasesModel.js`, memperbaiki helper `ensureArray` pada order sales/purchases, memperbaiki perhitungan double-count status pembayaran, memvalidasi dropdown limit (`50`), memastikan direktori `temp/` dibuat otomatis sebelum generate PDF, serta melengkapi `totalPages` & daftar partner di controller.
-- **[Tooling]** Menambahkan `scripts/schema.sql`, `scripts/init-db.js` (`npm run db:init`), contract test suite (`tests/app.contract.test.js`), serta `scripts/benchmark.js` (`npm run bench`). ESLint (`0 errors`) dan Jest (`8 passed`) terverifikasi hijau.
-- **[UI & Privacy]** Memperbaiki layout sidebar penuh sampai bawah (`body:has(.sidebar):not(.toggle-sidebar)::before`), mencegah horizontal overflow pada tampilan wide (`1920×1080`), serta mengganti seluruh nomor telepon contoh menjadi format dummy (`081211111111`).
+### Key Drivers Behind the Migration
+1. **Zero-Setup Store Operations:** Cashiers launch a single native desktop executable instead of managing local Node.js terminals or browser tabs.
+2. **Dot-Matrix Print Speed & Clarity:** Rasterized PDF printing on 2-ply continuous-form paper via `PDFKit` was slow and blurry; direct `winspool.drv` ESC/P commands in Rust print crisply and instantaneously.
+3. **Predictable Latency & Memory:** Eliminating unbounded `LIMIT 1000` correlated subqueries, adding 14+ composite indexes, and moving heavy I/O to `spawn_blocking` resolved the `1.4s` API bottleneck and `405 MB` Node.js RSS overhead.
 
 ---
 
-## Ringkasan Benchmark Performa (`npm run bench`)
+## Release Notes (`v1.1.0`)
 
-Pengujian dijalankan pada database SQLite terisolasi dengan **1.200 transaksi penjualan, 350 pembelian, 250 pelanggan, 30 supplier, dan 50 barang** (`Node.js v26.14.0`, `AMD Ryzen 5 5500U`):
+Hardened for public open-learning distribution without altering the original MVC architecture:
+- **Security & Privacy:** Removed plaintext password logging in `authController`, added safe dev session fallback + `.env.example`, masked all sample phone numbers (`081211111111`) and receipt bank placeholders, and ignored local agent/database files.
+- **Routing & Reliability:** Fixed 404 middleware ordering before `errorMiddleware`, exported `app` cleanly for isolated testing, removed duplicate `getPurchaseReceiptData` definition, fixed `ensureArray` empty payload handling, fixed payment status double-counting, and ensured automatic `temp/` directory creation for PDFs.
+- **UI & Responsiveness:** Fixed full-height sidebar backdrop (`body:has(.sidebar):not(.toggle-sidebar)::before`), eliminated horizontal overflow on `1920x1080` wide viewports, widened order item columns, and fixed limit dropdown (`50`) options.
+- **Tooling & Docs:** Added `scripts/schema.sql`, `scripts/init-db.js`, `scripts/benchmark.js`, `tests/app.contract.test.js`, [docs/PRD.md](docs/PRD.md), and [docs/DESIGN.md](docs/DESIGN.md).
 
-| Endpoint / Operasi | Throughput (req/s) | Avg Latency | p95 Latency |
-| :--- | :---: | :---: | :---: |
-| `GET /login` (EJS statis) | 261,29 | 37,49 ms | 49,48 ms |
-| `GET /` (Index Penjualan SSR) | 55,10 | 177,39 ms | 239,58 ms |
-| `GET /data?limit=25&page=1` (AJAX Table) | 37,90 | 394,70 ms | 449,14 ms |
-| `GET /api` (`LIMIT 1000` + subquery) | 7,11 | **1.402,82 ms** | 1.442,43 ms |
-| `GET /details/:id` | 155,00 | 63,06 ms | 91,28 ms |
-| `GET /backup` (ExcelJS `.xlsx`) | 5,00 | 600,18 ms | 716,78 ms |
-| `GET /nota-preview/:id` (PDFKit) | 135,16 | 36,26 ms | 106,39 ms |
+---
 
-*Memory footprint setelah beban uji: `RSS = 405,59 MB`, `Heap Used = 247,24 MB`.*
+## Related Documentation
+
+- [docs/PRD.md](docs/PRD.md) — Product Requirements Document
+- [docs/DESIGN.md](docs/DESIGN.md) — UI Architecture & Design System
 
 ---
 
 ## Research & Publication
 
-Metodologi rekayasa, analisis kebutuhan, dan evaluasi awal sistem ini telah melalui *peer-review* dan dipublikasikan di **The Indonesian Journal of Computer Science (IJCS)**:
+The engineering methodology, requirements analysis, and initial system evaluation were peer-reviewed and published in **The Indonesian Journal of Computer Science (IJCS)**:
 
-> **Pengembangan Sistem Transaksi Penjualan Toko Uwais Telur Menggunakan Metode Rapid Application Development**
-> *Muhammad Naufal Arif, Amalia, Misna Asqia*
-> **DOI:** [https://doi.org/10.33022/ijcs.v14i5.4961](https://doi.org/10.33022/ijcs.v14i5.4961)
+> **Pengembangan Sistem Transaksi Penjualan Toko Uwais Telur Menggunakan Metode Rapid Application Development**  
+> *Muhammad Naufal Arif, Amalia, Misna Asqia*  
+> **DOI:** [https://doi.org/10.33022/ijcs.v14i5.4961](https://doi.org/10.33022/ijcs.v14i5.4961)  
 > **Article URL:** [https://www.ijcs.net/ijcs/index.php/ijcs/article/view/4961](https://www.ijcs.net/ijcs/index.php/ijcs/article/view/4961)
 
 ---
